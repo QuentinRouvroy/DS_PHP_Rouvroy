@@ -51,6 +51,12 @@ class Voiture extends Vehicule
         return self::$nombreVoiture;
     }
 
+    // Helpers
+    public function getVitesse() { return $this->vitesse; }
+    public function getVitesseMax() { return $this->vitesseMax; }
+    public function estDemarree() { return (bool)$this->demarrer; }
+    public function isFreinStationnement() { return (bool)$this->freinStationnement; }
+
     public function demarrer()
     {
         $this->demarrer = TRUE;
@@ -60,8 +66,7 @@ class Voiture extends Vehicule
     public function activerFreinStationnement()
     {
         if ($this->vitesse != 0) {
-            echo "Impossible d'activer le frein de stationnement tant que la voiture n'est pas à l'arrêt.<br/>";
-            return;
+            throw new \RuntimeException("Impossible d'activer le frein de stationnement tant que la voiture n'est pas à l'arrêt.");
         }
         $this->freinStationnement = true;
     }
@@ -80,6 +85,9 @@ class Voiture extends Vehicule
 
     public function decelerer($vitesse)
     {
+        if ($vitesse <= 0) {
+            throw new \InvalidArgumentException("La décélération doit être une valeur positive.");
+        }
         // On ne peut pas ralentir de plus de 20 km/h en une seule fois
         $maxDecel = 20;
         $effectiveDecel = $vitesse;
@@ -97,16 +105,17 @@ class Voiture extends Vehicule
 
     public function accelerer($vitesse)
     {
+        if ($vitesse <= 0) {
+            throw new \InvalidArgumentException("L'accélération doit être une valeur positive.");
+        }
         // Si le frein de stationnement est activé, on ne peut pas accélérer
         if ($this->freinStationnement) {
-            echo "Le frein de stationnement est activé : impossible d'accélérer.<br/>";
-            return;
+            throw new \RuntimeException("Le frein de stationnement est activé : impossible d'accélérer.");
         }
 
         // Si la voiture n'est pas démarrée, on ne peut pas accélérer
         if (!$this->demarrer) {
-            echo "La voiture n'est pas démarrée : impossible d'accélérer.<br/>";
-            return;
+            throw new \RuntimeException("La voiture n'est pas démarrée : impossible d'accélérer.");
         }
 
         // Règle spéciale : si la vitesse courante est 0, on peut monter au maximum à 10 km/h
@@ -145,41 +154,53 @@ class Voiture extends Vehicule
     }
 }
 
-$veh1 = new Voiture(110);
-$veh1->demarrer();
-$veh1->accelerer(40);
-echo $veh1;
-$veh1->accelerer(40);
-echo $veh1;
-$veh1->accelerer(12);
-$veh1->accelerer(40);
-echo $veh1;
-$veh1->accelerer(40);
-$veh1->decelerer(120);
-echo $veh1;
+try {
+    $veh1 = new Voiture(110);
+    $veh1->demarrer();
+    $veh1->accelerer(40);
+    echo $veh1;
+    $veh1->accelerer(40);
+    echo $veh1;
+    $veh1->accelerer(12);
+    $veh1->accelerer(40);
+    echo $veh1;
+    $veh1->accelerer(40);
+    $veh1->decelerer(120);
+    echo $veh1;
 
-$veh2 = new Voiture(180);
-echo $veh2;
+    $veh2 = new Voiture(180);
+    echo $veh2;
 
-echo "############################ <br/>";
-echo "Nombre de voiture instanciée : " . Voiture::getNombreVoiture() . "<br/>";
+    echo "############################ <br/>";
+    echo "Nombre de voiture instanciée : " . Voiture::getNombreVoiture() . "<br/>";
 
-// --- Démonstration du frein de stationnement ---
-echo "<br/>--- Démonstration frein de stationnement ---<br/>";
-$veh1->demarrer();
-echo "Tentative d'activer le frein en roulant : ";
-$veh1->activerFreinStationnement(); // devrait échouer car vitesse > 0
-echo $veh1;
+    // --- Démonstration du frein de stationnement ---
+    echo "<br/>--- Démonstration frein de stationnement ---<br/>";
+    // Tentative d'activer en roulant -> exception attendue
+    echo "Tentative d'activer le frein en roulant : ";
+    try {
+        $veh1->activerFreinStationnement();
+    } catch (\Throwable $e) {
+        echo "Attendu: " . htmlspecialchars($e->getMessage()) . "<br/>";
+    }
+    echo $veh1;
 
-// Ralentir à l'arrêt
-$veh1->decelerer(200);
-echo "Après décélération: ";
-echo $veh1;
+    // Ralentir à l'arrêt
+    $veh1->decelerer(200);
+    echo "Après décélération: ";
+    echo $veh1;
 
-echo "Activation du frein (maintenant à 0) : ";
-$veh1->activerFreinStationnement(); // devrait réussir
-echo $veh1;
+    echo "Activation du frein (maintenant à 0) : ";
+    $veh1->activerFreinStationnement();
+    echo $veh1;
 
-echo "Tentative d'accélérer avec frein activé : ";
-$veh1->accelerer(10); // doit être bloqué
-echo $veh1;
+    echo "Tentative d'accélérer avec frein activé : ";
+    try {
+        $veh1->accelerer(10);
+    } catch (\Throwable $e) {
+        echo "Attendu: " . htmlspecialchars($e->getMessage()) . "<br/>";
+    }
+    echo $veh1;
+} catch (\Throwable $e) {
+    echo "Erreur: " . htmlspecialchars($e->getMessage()) . "<br/>";
+}

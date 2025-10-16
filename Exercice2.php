@@ -215,11 +215,14 @@ try {
     $a320->sortirTrain();
     $a320->decelerer(30); // ajuster vitesse
     $a320->accelerer(0); // noop
+    // assertions basiques
     if ($a320->getVitesse() < 80) { $a320->accelerer(80 - $a320->getVitesse()); }
     if ($a320->getVitesse() > 110) { $a320->decelerer($a320->getVitesse() - 110); }
+    // Affiche les préconditions avant atterrissage
+    echo "Pré-atterrissage: V=".$a320->getVitesse()." km/h, Alt=".$a320->getAltitude()." m, Train=".($a320->isTrainSorti()?"sorti":"rentré")."<br/>";
     echo $a320;
     $a320->atterrir();
     echo $a320;
 } catch (\Throwable $e) {
-    echo "Erreur: " . $e->getMessage() . "<br/>";
+    echo "Erreur: " . htmlspecialchars($e->getMessage()) . "<br/>";
 }
