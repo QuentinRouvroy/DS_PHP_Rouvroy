@@ -165,7 +165,7 @@ echo $a1 . '<br/>';
 echo $a2 . '<br/>';
 
 // Démo DB (optionnelle): activez en mettant $USE_DB = true et en adaptant le DSN/identifiants
-$USE_DB = false; // passez à true si votre base est prête
+$USE_DB = true; // passez à true si votre base est prête
 if ($USE_DB) {
 	echo "<h3>Démo ManagerAvion (avec DB)</h3>";
 	try {
