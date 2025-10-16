@@ -1,4 +1,12 @@
+
 <?php
+/**
+ * Nom : Rouvroy
+ * Prénom : Quentin
+ * Fichier : exercice2.php
+ * Date : 2025-10-16
+ * Description : Gestion de la classe avion et de ses règles.
+ */
 
 abstract class Vehicule 
 {
@@ -215,80 +223,3 @@ try {
 } catch (\Throwable $e) {
     echo "Erreur: " . $e->getMessage() . "<br/>";
 }
-// classe avion qui hérite de véhicule
-
-    class Avion extends Vehicule
-    {
-        private $altitude = 0;
-        private $vitesseMax = 900; // Vitesse maximale en km/h
-
-        public function __construct()
-        {
-            // Initialisation si nécessaire
-        }
-
-        public function decelerer($vitesse)
-        {
-            if ($this->estEteint()) {
-                echo "L'avion est éteint. Impossible de décélérer.<br/>";
-                return;
-            }
-            if ($vitesse < 0) {
-                echo "La vitesse de décélération doit être positive.<br/>";
-                return;
-            }
-            $this->vitesse -= $vitesse;
-            if ($this->vitesse < 0) {
-                $this->vitesse = 0;
-            }
-            echo "L'avion décélère de $vitesse km/h. Vitesse actuelle : {$this->vitesse} km/h.<br/>";
-        }
-
-        public function accelerer($vitesse)
-        {
-            if ($this->estEteint()) {
-                echo "L'avion est éteint. Impossible d'accélérer.<br/>";
-                return;
-            }
-            if ($vitesse < 0) {
-                echo "La vitesse d'accélération doit être positive.<br/>";
-                return;
-            }
-            $this->vitesse += $vitesse;
-            if ($this->vitesse > $this->vitesseMax) {
-                $this->vitesse = $this->vitesseMax;
-            }
-            echo "L'avion accélère de $vitesse km/h. Vitesse actuelle : {$this->vitesse} km/h.<br/>";
-        }
-
-        public function monter($altitude)
-        {
-            if ($this->estEteint()) {
-                echo "L'avion est éteint. Impossible de monter.<br/>";
-                return;
-            }
-            if ($altitude < 0) {
-                echo "L'altitude de montée doit être positive.<br/>";
-                return;
-            }
-            $this->altitude += $altitude;
-            echo "L'avion monte de $altitude mètres. Altitude actuelle : {$this->altitude} mètres.<br/>";
-        }
-
-        public function descendre($altitude)
-        {
-            if ($this->estEteint()) {
-                echo "L'avion est éteint. Impossible de descendre.<br/>";
-                return;
-            }
-            if ($altitude < 0) {
-                echo "L'altitude de descente doit être positive.<br/>";
-                return;
-            }
-            $this->altitude -= $altitude;
-            if ($this->altitude < 0) {
-                $this->altitude = 0;
-            }
-            echo "L'avion descend de $altitude mètres. Altitude actuelle : {$this->altitude} mètres.<br/>";
-        }
-    }

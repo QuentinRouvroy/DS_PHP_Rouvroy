@@ -1,4 +1,11 @@
 <?php
+/**
+ * Nom : Rouvroy
+ * Prénom : Quentin
+ * Fichier : exercice1.php
+ * Date : 2025-10-16
+ * Description : Gestion de la classe Voiture et de ses règles.
+ */
 
 abstract class Vehicule 
 {
