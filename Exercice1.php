@@ -20,7 +20,7 @@ abstract class Vehicule
         return $chaine;
     }
 }
-
+// classe voiture qui hérite de véhicule
 class Voiture extends Vehicule 
 {
     private static $nombreVoiture = 0;
@@ -55,9 +55,19 @@ class Voiture extends Vehicule
 
     public function decelerer($vitesse)
     {
-        // On ne peut pas descendre en dessous de 0
-        $this->vitesse -= $vitesse;
-        if ($this->vitesse < 0) $this->vitesse = 0;
+        // On ne peut pas ralentir de plus de 20 km/h en une seule fois
+        $maxDecel = 20;
+        $effectiveDecel = $vitesse;
+        if ($effectiveDecel > $maxDecel) {
+            $effectiveDecel = $maxDecel;
+        }
+
+        $this->vitesse -= $effectiveDecel;
+
+        // Les vitesses négatives n'existent pas
+        if ($this->vitesse < 0) {
+            $this->vitesse = 0;
+        }
     }
 
     public function accelerer($vitesse)
