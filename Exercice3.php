@@ -155,7 +155,8 @@ if ($USE_DB) {
 	echo "<h3>Démo ManagerAvion (avec DB)</h3>";
 	try {
 		// Adaptez à votre environnement WAMP/phpMyAdmin
-		$dsn = 'mysql:host=localhost;dbname=ds_php_rouvroy;charset=utf8mb4';
+	// Base de données fournie par l'utilisateur
+	$dsn = 'mysql:host=localhost;dbname=aviation_db;charset=utf8mb4';
 		$user = 'root';
 		$pass = '';
 		$pdo = new \PDO($dsn, $user, $pass);
