@@ -24,6 +24,8 @@ abstract class Vehicule
 class Voiture extends Vehicule 
 {
     private static $nombreVoiture = 0;
+    // frein de stationnement : true = activé
+    private $freinStationnement = false;
 
     public function __construct($vitesseMax)
     {
@@ -45,6 +47,22 @@ class Voiture extends Vehicule
     public function demarrer()
     {
         $this->demarrer = TRUE;
+    }
+
+    // Active le frein de stationnement seulement si la voiture est à l'arrêt
+    public function activerFreinStationnement()
+    {
+        if ($this->vitesse != 0) {
+            echo "Impossible d'activer le frein de stationnement tant que la voiture n'est pas à l'arrêt.<br/>";
+            return;
+        }
+        $this->freinStationnement = true;
+    }
+
+    // Désactive le frein de stationnement
+    public function desserrerFreinStationnement()
+    {
+        $this->freinStationnement = false;
     }
 
     public function eteindre()
@@ -72,6 +90,12 @@ class Voiture extends Vehicule
 
     public function accelerer($vitesse)
     {
+        // Si le frein de stationnement est activé, on ne peut pas accélérer
+        if ($this->freinStationnement) {
+            echo "Le frein de stationnement est activé : impossible d'accélérer.<br/>";
+            return;
+        }
+
         // Si la voiture n'est pas démarrée, on ne peut pas accélérer
         if (!$this->demarrer) {
             echo "La voiture n'est pas démarrée : impossible d'accélérer.<br/>";
@@ -109,6 +133,7 @@ class Voiture extends Vehicule
         $chaine .= ($this->demarrer) ? "démarrée" : "à l'arrêt";
         $chaine .= " - Vitesse actuelle: " . $this->vitesse . " km/h";
         $chaine .= " - Vitesse max: " . $this->vitesseMax . " km/h<br/>";
+        $chaine .= "Frein de stationnement: " . ($this->freinStationnement ? "activé" : "désactivé") . "<br/>";
         return $chaine;
     }
 }
@@ -131,3 +156,23 @@ echo $veh2;
 
 echo "############################ <br/>";
 echo "Nombre de voiture instanciée : " . Voiture::getNombreVoiture() . "<br/>";
+
+// --- Démonstration du frein de stationnement ---
+echo "<br/>--- Démonstration frein de stationnement ---<br/>";
+$veh1->demarrer();
+echo "Tentative d'activer le frein en roulant : ";
+$veh1->activerFreinStationnement(); // devrait échouer car vitesse > 0
+echo $veh1;
+
+// Ralentir à l'arrêt
+$veh1->decelerer(200);
+echo "Après décélération: ";
+echo $veh1;
+
+echo "Activation du frein (maintenant à 0) : ";
+$veh1->activerFreinStationnement(); // devrait réussir
+echo $veh1;
+
+echo "Tentative d'accélérer avec frein activé : ";
+$veh1->accelerer(10); // doit être bloqué
+echo $veh1;
