@@ -23,8 +23,84 @@ abstract class Vehicule
 
 class Voiture extends Vehicule 
 {
-   
-    // à compléter
+    private static $nombreVoiture = 0;
+
+    public function __construct($vitesseMax)
+    {
+        $this->vitesseMax = $vitesseMax;
+        self::$nombreVoiture++;
+    }
+
+    public function __destruct()
+    {
+        // décrémente si on détruit l'objet
+        if (self::$nombreVoiture > 0) self::$nombreVoiture--;
+    }
+
+    public static function getNombreVoiture()
+    {
+        return self::$nombreVoiture;
+    }
+
+    public function demarrer()
+    {
+        $this->demarrer = TRUE;
+    }
+
+    public function eteindre()
+    {
+        $this->demarrer = FALSE;
+        $this->vitesse = 0;
+    }
+
+    public function decelerer($vitesse)
+    {
+        // On ne peut pas descendre en dessous de 0
+        $this->vitesse -= $vitesse;
+        if ($this->vitesse < 0) $this->vitesse = 0;
+    }
+
+    public function accelerer($vitesse)
+    {
+        // Si la voiture n'est pas démarrée, on ne peut pas accélérer
+        if (!$this->demarrer) {
+            echo "La voiture n'est pas démarrée : impossible d'accélérer.<br/>";
+            return;
+        }
+
+        // Règle spéciale : si la vitesse courante est 0, on peut monter au maximum à 10 km/h
+        if ($this->vitesse == 0) {
+            $vitesseMaxAutorisee = 10;
+        } else {
+            // sinon, on ne peut pas augmenter de plus de 30% en une fois
+            $vitesseMaxAutorisee = $this->vitesse * 1.3;
+        }
+
+        $nouvelleVitesse = $this->vitesse + $vitesse;
+
+        // Appliquer la limite autorisée
+        if ($nouvelleVitesse > $vitesseMaxAutorisee) {
+            $nouvelleVitesse = $vitesseMaxAutorisee;
+        }
+
+        // Ne pas dépasser la vitesse max du véhicule
+        if ($nouvelleVitesse > $this->vitesseMax) {
+            $nouvelleVitesse = $this->vitesseMax;
+        }
+
+        // Arrondir à 2 décimales pour l'affichage propre
+        $this->vitesse = round($nouvelleVitesse, 2);
+    }
+
+    // Override toString to show voiture details
+    public function __toString()
+    {
+        $chaine = "Voiture: ";
+        $chaine .= ($this->demarrer) ? "démarrée" : "à l'arrêt";
+        $chaine .= " - Vitesse actuelle: " . $this->vitesse . " km/h";
+        $chaine .= " - Vitesse max: " . $this->vitesseMax . " km/h<br/>";
+        return $chaine;
+    }
 }
 
 $veh1 = new Voiture(110);
