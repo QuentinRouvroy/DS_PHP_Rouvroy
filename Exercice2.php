@@ -141,6 +141,18 @@ class Avion extends Vehicule
         $this->vitesse = 0;
     }
 
+    // Pré-vérification d'atterrissage (sans lever d'exception)
+    // Retourne [ok=>bool, raisons=>array]
+    public function peutAtterrir(): array
+    {
+        $raisons = [];
+        if ($this->altitude == 0) { $raisons[] = "Déjà au sol"; }
+        if (!$this->trainSorti) { $raisons[] = "Train rentré"; }
+        if ($this->vitesse < 80 || $this->vitesse > 110) { $raisons[] = "Vitesse hors plage [80,110]"; }
+        if ($this->altitude < 50 || $this->altitude > 150) { $raisons[] = "Altitude hors plage [50,150]"; }
+        return [ 'ok' => count($raisons) === 0, 'raisons' => $raisons ];
+    }
+
     // Monter: interdit si pas décollé; au-dessus de 300 m, le train doit être rentré
     public function prendreAltitude(int $delta): void
     {
@@ -221,6 +233,11 @@ try {
     // Affiche les préconditions avant atterrissage
     echo "Pré-atterrissage: V=".$a320->getVitesse()." km/h, Alt=".$a320->getAltitude()." m, Train=".($a320->isTrainSorti()?"sorti":"rentré")."<br/>";
     echo $a320;
+    // Utiliser la pré-vérification
+    $check = $a320->peutAtterrir();
+    if (!$check['ok']) {
+        echo 'Pré-vérif atterrissage KO: '.htmlspecialchars(implode(', ', $check['raisons']))."<br/>";
+    }
     $a320->atterrir();
     echo $a320;
 } catch (\Throwable $e) {

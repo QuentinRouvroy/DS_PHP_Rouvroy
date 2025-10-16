@@ -118,28 +118,18 @@ class Voiture extends Vehicule
             throw new \RuntimeException("La voiture n'est pas démarrée : impossible d'accélérer.");
         }
 
-        // Règle spéciale : si la vitesse courante est 0, on peut monter au maximum à 10 km/h
-        if ($this->vitesse == 0) {
-            $vitesseMaxAutorisee = 10;
-        } else {
-            // sinon, on ne peut pas augmenter de plus de 30% en une fois
-            $vitesseMaxAutorisee = $this->vitesse * 1.3;
-        }
+        // Règle spéciale au repos: on peut au maximum augmenter de 10 km/h
+        // Sinon, l'incrément est limité à 30% de la vitesse courante
+        $maxIncrement = ($this->vitesse == 0) ? 10 : ($this->vitesse * 0.3);
 
-        $nouvelleVitesse = $this->vitesse + $vitesse;
+        // Respecter la vitesse max du véhicule
+        $remainingToMax = max(0, $this->vitesseMax - $this->vitesse);
 
-        // Appliquer la limite autorisée
-        if ($nouvelleVitesse > $vitesseMaxAutorisee) {
-            $nouvelleVitesse = $vitesseMaxAutorisee;
-        }
+        // Incrément réellement appliqué
+        $increment = min((float)$vitesse, $maxIncrement, $remainingToMax);
 
-        // Ne pas dépasser la vitesse max du véhicule
-        if ($nouvelleVitesse > $this->vitesseMax) {
-            $nouvelleVitesse = $this->vitesseMax;
-        }
-
-        // Arrondir à 2 décimales pour l'affichage propre
-        $this->vitesse = round($nouvelleVitesse, 2);
+        // Appliquer et arrondir
+        $this->vitesse = round($this->vitesse + $increment, 2);
     }
 
     // Override toString to show voiture details

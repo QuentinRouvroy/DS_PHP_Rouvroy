@@ -63,6 +63,19 @@ class Avion
 			$this->constructeur
 		);
 	}
+
+	// Validation simple des champs métier
+	public function validate(): void
+	{
+		$errors = [];
+		if ($this->nom === '') $errors[] = 'nom requis';
+		if ($this->pays === '') $errors[] = 'pays requis';
+		if ($this->annee_service <= 0) $errors[] = 'annee_service doit être > 0';
+		if ($this->constructeur === '') $errors[] = 'constructeur requis';
+		if ($errors) {
+			throw new \InvalidArgumentException('Avion invalide: '.implode(', ', $errors));
+		}
+	}
 }
 
 // ==================================
@@ -81,6 +94,7 @@ class ManagerAvion
 
 	public function insert(Avion $a): Avion
 	{
+		$a->validate();
 		$sql = 'INSERT INTO avions (nom, pays, annee_service, constructeur) VALUES (:nom, :pays, :annee_service, :constructeur)';
 		$stmt = $this->pdo->prepare($sql);
 		$stmt->execute([
@@ -98,6 +112,7 @@ class ManagerAvion
 		if ($a->getId() === null) {
 			throw new \InvalidArgumentException('Impossible de mettre à jour un Avion sans id');
 		}
+		$a->validate();
 		$sql = 'UPDATE avions SET nom = :nom, pays = :pays, annee_service = :annee_service, constructeur = :constructeur WHERE id = :id';
 		$stmt = $this->pdo->prepare($sql);
 		$stmt->execute([
